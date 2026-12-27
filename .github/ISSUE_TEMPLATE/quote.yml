@@ -1,0 +1,57 @@
+name: 快递费代核询价
+description: 只选择账单规模和计费类型，先确认是否适用及费用。
+title: "[询价] 分地区快递费核对"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **这是公开页面。请保留默认标题，切勿上传文件或填写真实单号、价格、合同、单位、地址和联系方式。**
+        单批 99 元起。提交后在本条 Issue 内查看回复，询价不产生费用。
+  - type: dropdown
+    id: volume
+    attributes:
+      label: 单批账单行数
+      options:
+        - 1 至 1000 行
+        - 1001 至 5000 行
+        - 5001 至 10000 行
+        - 其他规模
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 承运商和账期
+      options:
+        - 一家快递，一个账期
+        - 一家快递，多个账期
+        - 多家快递
+    validations:
+      required: true
+  - type: dropdown
+    id: prices
+    attributes:
+      label: 计费规则
+      options:
+        - 单一地区首重加续重
+        - 多个地区首重加续重
+        - 含阶梯价、体积重或其他规则，需要先判断
+    validations:
+      required: true
+  - type: dropdown
+    id: history
+    attributes:
+      label: 是否需要比对历史已结算单号
+      options:
+        - 不需要
+        - 需要
+        - 待确认
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 公开信息确认
+      options:
+        - label: 我已确认标题及正文没有客户资料、联系方式、合同、运单号或附件。
+          required: true
