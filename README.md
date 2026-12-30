@@ -2,7 +2,7 @@
 
 一张月结账单里，四川每续 1 kg 收一次费，广东每续 0.5 kg 收一次费。把两地的合同价填进同一张价目表，就能逐票核对运费，看出哪一票差了多少钱、续重算了几档。
 
-**[下载免费试用包](https://github.com/MyThebs/freight-check-cn/archive/refs/heads/main.zip)** · [查看演示图](preview.png) · [代核询价](https://github.com/MyThebs/freight-check-cn/issues/new?template=quote.yml)
+**[在线试算一票](https://kuaidi-hejia.sunxiaochuan777.chatgpt.site/)** · **[下载免费试用包](https://github.com/MyThebs/freight-check-cn/archive/refs/heads/main.zip)** · [查看演示图](preview.png) · [代核询价](https://github.com/MyThebs/freight-check-cn/issues/new?template=quote.yml)
 
 解压后用新版 Edge 或 Chrome 打开 `index.html`。无需安装或登录，每批最多核对 **30 行**。计算在浏览器内完成，断网可用。文件和结果不会自动上传。
 
@@ -10,7 +10,9 @@
 
 ## 试算一票
 
-打开示例，筛选“疑似多收”。发往广东的 KD-26003 重 1.50 kg，首重 1 kg 收 7 元，每续 0.5 kg 加 2 元。核算为 9 元，对比账单的 14.20 元，高了 5.20 元。点击“复核话术”可以生成一段询问承运方的文字，由你核对后自行发送。
+手机上点 [在线试算](https://kuaidi-hejia.sunxiaochuan777.chatgpt.site/)，选「浙江示例」。一票 3.25 kg，首公斤 6 元，余下 2.25 kg 按 3 档计，每档 3 元，另有 2 元附加费。合计 17 元，比这张虚构账单上的 24 元少 7 元。改成 3 kg 看看，续重会少一档。选「我的账单」可以自己填数，网页不收运单号。
+
+下载试用包后打开离线示例，筛选“疑似多收”。发往广东的 KD-26003 重 1.50 kg，首重 1 kg 收 7 元，每续 0.5 kg 加 2 元。核算为 9 元，对比账单的 14.20 元，高了 5.20 元。点击“复核话术”可以生成一段询问承运方的文字，由你核对后自行发送。
 
 12 行虚构数据中，3 票疑似多收共 14.60 元，1 票疑似少收 1.50 元，4 票金额一致。另有 4 行待复核，涉及的 43 元单独列示。上述差异需向承运方确认，不代表可以获得退款。
 
@@ -33,4 +35,9 @@
 
 如已约定私下交付，可在同一页面展开“整理账单”，将运单号替换为本批代号。处理在本机完成，导出的文件仍含省份、重量和金额，**请勿上传至公开页面**。
 
-[填写公开询价单](https://github.com/MyThebs/freight-check-cn/issues/new?template=quote.yml)，只需选择规模和计费类型，回复会出现在该条 Issue 下。**请勿公开真实账单、客户资料、运单号、合同、截图或联系方式。** 询价不产生费用。
+[填写公开询价单（需登录 GitHub）](https://github.com/MyThebs/freight-check-cn/issues/new?template=quote.yml)，只需选择规模和计费类型，回复会出现在该条 Issue 下。**请勿公开真实账单、客户资料、运单号、合同、截图或联系方式。** 询价不产生费用。
+
+
+## 进货时也要算运费
+
+买纸箱、胶带等包装耗材，要把拆单多付的运费一起算。[采购比价试算台](https://caigou-bijia.sunxiaochuan777.chatgpt.site/) 可以比较两种下单方式，算出运费谈到多少才能打平。网页试算免费。
