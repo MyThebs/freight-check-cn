@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>快递费代核 · 询价与账单脱敏</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#16342e;font:16px/1.7 "Microsoft YaHei",sans-serif}main{max-width:1000px;margin:auto;padding:32px 20px 48px}header,section,footer{padding:20px 0}header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #124a41}small,.tip,footer{color:#526660;font-size:14px}b{color:#006553}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(26px,4.3vw,38px);line-height:1.35}h2{font-size:22px}h3{font-size:16px}section{border-bottom:1px solid #b9cdc7}.pair,.fields{display:grid;gap:14px}.pair{grid-template-columns:1.6fr 1fr;align-items:start}.fields{grid-template-columns:1fr 1fr}label{display:block;font-size:14px;font-weight:600}select,textarea{display:block;border:1px solid #9fb7af;background:white;border-radius:5px;color:#173d36;width:100%;font:15px/1.6 inherit;font-family:inherit;font-size:15px;padding:10px;margin-top:4px}select{height:44px}textarea{white-space:pre;resize:vertical;min-height:80px;line-height:1.7}button,a.btn{font:inherit;font-size:15px;cursor:pointer;padding:8px 14px;background:#055c4c;color:#fff;border:1px solid #055c4c;border-radius:5px;text-decoration:none;display:inline-block;margin:6px 4px 3px 0}.ghost{background:transparent;color:#055c4c}button:hover,a.btn:hover{background:#13433a;color:#fff}button:disabled{opacity:.4;cursor:default}aside{background:#e2efea;padding:20px;border-radius:8px}strong{display:block;font-size:24px;color:#005a48}ul{padding:0 0 0 1.2em;margin:6px 0 14px}summary{cursor:pointer}details[open] summary{margin-bottom:15px}.note{padding:9px 13px;background:#fff4dc;color:#774600;border-radius:5px;font-size:14px}.actions{margin:10px 0}#result:empty{display:none}#result{font-size:15px;margin-top:12px;padding:12px;border-left:4px solid #007d63;background:#e5f2ef}#result.error{background:#fff0eb;border-color:#b73d1c;color:#842d16}.out{margin-top:12px}footer,header{font-size:14px}section label.full{margin-top:12px}button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #bc7c13;outline-offset:2px}@media(max-width:740px){.pair,.fields{grid-template-columns:1fr}aside{padding:14px}header{display:block}main{padding:10px 15px}}
+</style>
+<main>
+<header><div><b>快递费代核　/　批量账单</b><h1>这批快递费，怎么核？</h1></div><small>本机处理 · 无需登录</small></header>
+<section>
+<h2>先看报价范围</h2>
+<p>交付一份 Excel 汇总和逐票明细。每票标出原行号、计费档数和差额，重号或资料不全的单独列出。</p>
+<div class="pair">
+<div><div class="fields">
+<label>单批账单行数<select id="volume"><option>1 至 1000 行</option><option>1001 至 5000 行</option><option>5001 至 10000 行</option><option>其他规模</option></select></label>
+<label>承运商和账期<select id="scope"><option>一家快递，一个账期</option><option>一家快递，多个账期</option><option>多家快递</option></select></label>
+<label>计费规则<select id="rates"><option>单一地区首重加续重</option><option selected>多个地区首重加续重</option><option>含阶梯价、体积重或其他规则，需要先判断</option></select></label>
+<label>是否需要比对历史已结算单号<select id="paid"><option>不需要</option><option>需要</option><option>待确认</option></select></label>
+</div>
+<label class="full">发货地、快递产品及价表（只在本页判断）<select id="simple"><option>待确认</option><option>单一发货地、一种产品、一套价表，账单格式规范</option><option>有多个发货地、产品或价表，或需要整理账单</option></select></label>
+</div>
+<aside aria-live="polite"><strong id="price"></strong><p id="reason"></p><h3>公开询价只需选这四项</h3><ul id="options"></ul>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://github.com/MyThebs/freight-check-cn/issues/new?template=quote.yml">打开 GitHub 询价表 ↗</a>
+<p class="tip">需联网。请保留默认标题，按上面四项手动选择。此页不会代你提交。</p></aside>
+</div>
+</section>
+<section><details id="prep">
+<summary><b>双方已约定私下交付？展开整理账单</b></summary>
+<p class="note">报价阶段不用传账单。以下文件仍含省份、重量和金额，绝不能贴到公开网页。确认授权、传递渠道及保留期限后再私下交接。</p>
+<p>请从 Excel 连同首行表头一起复制，按原顺序粘贴，取消筛选和隐藏。运单号应按文本保存，尤其检查前导零和超过 15 位的数字。无约定附加费时填 0。先删去姓名、电话等无关列。</p>
+<p class="tip">保留运单号、目的地、计费重(kg)、账单金额(元)、约定附加费(元)五列，顺序不限。目的地只填省级名称。每次限一批，最多 1 万条，历史单号最多 5 万条。请勿粘贴带换行的单元格。</p>
+<button id="demo" class="ghost">试用虚构样例</button><button id="clear" class="ghost">清空本页账单</button>
+<label class="full">当期账单<textarea id="bill" rows="6" autocomplete="off" spellcheck="false" placeholder="运单号　目的地　计费重(kg)　账单金额(元)　约定附加费(元)"></textarea></label>
+<label class="full">可选 · 已结算单号（仅一列，每行一个）<textarea id="history" rows="3" autocomplete="off" spellcheck="false" placeholder="仅保留当期命中的代号，未命中的历史单号不会导出"></textarea></label>
+<div class="actions"><button id="go">生成代号并核对行数</button></div>
+<div id="result" role="status"></div>
+<div class="out" id="out" hidden>
+<label>私下核对表预览（前 5 条，下载含全部）<textarea id="preview" rows="6" readonly spellcheck="false"></textarea></label>
+<p class="tip">代号尾数为首次出现的粘贴行号，表头算第 1 行。重号使用同一代号。只在本批有效，不可跨批合并。原始对应关系请留在本机。</p>
+<button id="save">下载五列账单 TXT</button><button id="saveHist" class="ghost">下载当期命中代号 TXT</button>
+<p class="tip">接单方用记事本打开账单 TXT，全选复制，粘贴到核价工具的账单栏。历史命中代号 TXT 同样粘贴到历史栏。费率表另按约定私下提供。仅核查格式与重号，实际计费结果以核价表为准。</p>
+</div>
+</details></section>
+<footer>标准批次 99 元起，具体范围与交付日期以双方商定为准。疑似多收金额须再与承运商核实。清空本页不会清除剪贴板或下载文件。</footer>
+</main>
+<script>
+'use strict';
+const headings=[['运单号','快递单号','物流单号','运单编号','运单号码'],['目的地','省份','收件省','目的省','收件省份','到达省份','区域'],['计费重','计费重量','结算重量'],['账单金额','计费金额','账单运费','应收运费','实收运费','运费合计'],['约定附加费','合同附加费','核准附加费']];
+const canonical=['运单号','目的地','计费重(kg)','账单金额(元)','约定附加费(元)'];
+const regions=new Set();
+for(const n of '北京 天津 上海 重庆'.split(' '))regions.add(n).add(n+'市');
+for(const n of '河北 山西 辽宁 吉林 黑龙江 江苏 浙江 安徽 福建 江西 山东 河南 湖北 湖南 广东 海南 四川 贵州 云南 陕西 甘肃 青海 台湾'.split(' '))regions.add(n).add(n+'省');
+for(const n of '内蒙古 广西 西藏 宁夏 新疆 香港 澳门 内蒙古自治区 广西壮族自治区 西藏自治区 宁夏回族自治区 新疆维吾尔自治区 香港特别行政区 澳门特别行政区'.split(' '))regions.add(n);
+function quote(v,s,r,p,a){
+ if(r===2)return ['先核实计费规则','现有工具仅支持首重加续重。阶梯价、体积重换算需另行评估。'];
+ if(v===3)return ['先核实数据规模','当期单次处理上限为 1 万条。分批前需确认跨批查重方法。'];
+ if(v||s||p||a===2)return ['需单独核价','超过 1000 行、跨账期、多套规则、历史比对或整理报表的工作量需先确认。'];
+ if(a===0)return ['标准批次 99 元起','请先确认发货地、快递产品及价表。单一发货地、一种产品、一套价表且格式规范，可按标准批次询价。'];
+ return ['99 元起 / 批','符合标准批次范围。交付前还需确认进位方式、附加费和合同有效期。'];
+}
+const bin=n=>n<=1000?0:n<=5000?1:n<=10000?2:3;
+function clean(input,prior){
+ if(input.length>6000000||prior.length>4500000)throw Error('粘贴内容过大，请先移除无关列并检查行数。');
+ const lines=input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,'').split('\n');
+ if(lines.length>20000)throw Error('含空行在内不能超过 2 万行，请检查复制区域。');
+ const names=lines[0].split('\t').map(x=>x.normalize('NFKC').replace(/\s/g,'').toLowerCase().replace(/(?:\((?:kg|公斤|千克|元)\)|kg|千克|公斤|元)$/,''));
+ if(names.length>100)throw Error('请把粘贴区域缩小到 100 列以内。');
+ const ids=headings.map((group,k)=>{
+  const hits=names.map((n,i)=>group.includes(n)?i:-1).filter(i=>i>=0);
+  if(hits.length!==1)throw Error((hits.length?'表头重复':'缺少表头')+'「'+canonical[k]+'」。请从表格连同表头复制。');
+  return hits[0];
+ });
+ function norm(id,location){
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,79}$/.test(id)||/^\d+(\.\d*)?e[+-]?\d+$/i.test(id)||/^\d+\.\d+$/.test(id))throw Error(location+'的单号格式有误。请检查是否转换为科学计数法，按文本重新导入原始单号。');
+  return id.toUpperCase();
+ }
+ const codes=new Map(),repeats=new Set(),matched=new Set(),rows=[canonical];
+ let count=0,blanks=0,histCount=0,extra=names.length-5;
+ for(let i=1;i<lines.length;i++){
+  const loc='当期第 '+(i+1)+' 行';
+  if(!lines[i].trim()){rows.push(['','','','','']);continue;}
+  const cols=lines[i].split('\t');
+  if(cols.length!==names.length||lines[i].includes('"'))throw Error(loc+'列数不符或含引号。请去掉无关列、单元格内换行及引号。');
+  const v=ids.map(j=>cols[j].trim());
+  if(v.every(x=>!x))throw Error(loc+'五列均为空，请检查原始表格。');
+  if(++count>10000)throw Error('当期超过 1 万行，未截断。请先商定跨批查重办法。');
+  if(v.some(x=>!x))blanks++;
+  if(v[0]){
+    const key=norm(v[0],loc);
+    if(codes.has(key))repeats.add(key);
+    else codes.set(key,'YD-'+String(i+1).padStart(5,'0'));
+    v[0]=codes.get(key);
+  }
+  if(v[1]&&!regions.has(v[1]))throw Error(loc+'目的地请只填省级名称，不含区县或街道。');
+  for(let j=2;j<=4;j++){
+   const x=v[j],d=j===2?3:2;
+   if(!x)continue;
+   if(!/^\d{1,8}(\.\d+)?$/.test(x)||x.length>120||/[1-9]/.test((x.split('.')[1]||'').slice(d))||Math.round(Number(x)*10**d)>99999999||(j===2&&Number(x)===0))throw Error(loc+'的'+canonical[j]+'不符合要求。重量须大于 0，最多三位小数。金额须非负，最多两位小数。退费和冲销请另核。');
+  }
+  rows.push(v);
+ }
+ if(!count)throw Error('请粘贴表头和至少一条当期记录。');
+ const hist=prior.replace(/^\uFEFF/,'').split(/\r\n?|\n/);
+ if(hist.length>100000)throw Error('历史空行过多，请缩小复制区域。');
+ for(let i=0;i<hist.length;i++){
+  const id=hist[i].trim();
+  if(!id||(i===0&&headings[0].includes(id)))continue;
+  if(++histCount>50000)throw Error('历史清单超过 5 万条，未截断。');
+  const key=norm(id,'历史第 '+(i+1)+' 行');
+  if(codes.has(key))matched.add(codes.get(key));
+ }
+ return {rows,count,blanks,extra,repeats:repeats.size,history:Array.from(matched),hasHistory:!!histCount};
+}
+const el=id=>document.getElementById(id);
+const fields=['volume','scope','rates','paid','simple'].map(el);
+function render(){
+ const [price,reason]=quote(...fields.map(s=>s.selectedIndex));
+ el('price').textContent=price;el('reason').textContent=reason;
+ el('options').replaceChildren(...fields.slice(0,4).map(s=>{const li=document.createElement('li');li.textContent=s.value;return li;}));
+}
+let batch=null,demo=false;
+function invalidate(){
+ batch=null;
+ el('preview').value='';el('out').hidden=true;el('result').textContent='';el('result').className='';
+}
+function reset(){
+ invalidate();demo=false;el('bill').value='';el('history').value='';
+}
+const asText=(rows,sep)=>rows.map(row=>row.join(sep)).join('\r\n');
+function download(name,data,mime){
+ const url=URL.createObjectURL(new Blob(['\ufeff',data],{type:mime+';charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),15000);
+}
+fields.forEach(s=>s.onchange=render);render();
+el('bill').oninput=el('history').oninput=()=>{demo=false;invalidate();};
+el('clear').onclick=reset;
+el('demo').onclick=()=>{
+ if(el('bill').value||el('history').value){el('result').textContent='请先清空本页账单，再加载样例。';return;}
+ el('bill').value=asText([canonical,['DEMO-01','四川省','1.001','9.40','0'],['DEMO-02','山东','2','13','1'],['demo-02','山东','2','13','1'],['DEMO-03','天津市','','8','0']],'\t');
+ demo=true;el('history').value='DEMO-01\nDEMO-04';el('go').click();
+};
+el('go').onclick=()=>{
+ invalidate();
+ try{
+  batch=clean(el('bill').value,el('history').value);
+  const b=batch;
+  el('result').textContent='当期 '+b.count+' 条，重号 '+b.repeats+' 组，缺字段 '+b.blanks+' 行，剔除额外列 '+b.extra+' 个。'+(b.hasHistory?'历史命中 '+b.history.length+' 个不同代号。':'未比对历史。')+'请按原表复核行数和单位。'+(bin(b.count)!==fields[0].selectedIndex||(b.hasHistory&&fields[3].selectedIndex!==1)?'上方询价选项与此批数据不同，请单独核实。':'');
+  el('preview').value=asText(b.rows.slice(0,6),'\t');
+  el('out').hidden=false;el('saveHist').disabled=!b.history.length;
+ }catch(e){invalidate();el('result').className='error';el('result').textContent=e.message;}
+};
+el('save').onclick=()=>{if(batch)download((demo?'虚构示例':'私下核对')+'_当期账单.txt',asText(batch.rows,'\t'),'text/plain');};
+el('saveHist').onclick=()=>{if(batch?.history.length)download((demo?'虚构示例':'私下核对')+'_历史命中代号.txt',batch.history.join('\r\n'),'text/plain');};
+window.addEventListener('pagehide',reset);
+</script>
+</html>
